@@ -1,0 +1,30 @@
+title: DCSync - Directory Replication Requested by Non-DC Account
+id: 4b8e2c71-9a3d-4f6e-b0c5-8d2a7e19f364
+status: experimental
+description: Detects a directory replication request (DS-Replication-Get-Changes) made by an account that is not a domain controller, a sign of DCSync.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+author: camilamorei
+date: 2026-11-05
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+  definition: 'Requires "Audit Directory Service Access" enabled on domain controllers'
+detection:
+  selection:
+    EventID: 4662
+    AccessMask: '0x100'
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2' # DS-Replication-Get-Changes
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2' # DS-Replication-Get-Changes-All
+      - '89e95b76-444d-4c62-991a-0facbeda640c' # DS-Replication-Get-Changes-In-Filtered-Set
+  filter_dc_accounts:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_dc_accounts
+falsepositives:
+  - Azure AD Connect / Entra Connect sync accounts
+  - Backup or identity tools with replication rights
+level: high
