@@ -1,0 +1,28 @@
+title: PsExec - PSEXESVC Service Installed
+id: 9d1f6a3e-27b4-4c8a-a5e0-3f71c2b8d649
+status: experimental
+description: Detects the installation of the PSEXESVC service, created on the target host when PsExec runs a remote command, a sign of lateral movement.
+references:
+  - https://attack.mitre.org/techniques/T1021/002/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: camilamorei
+date: 2026-11-05
+tags:
+  - attack.lateral-movement
+  - attack.t1021.002
+  - attack.execution
+  - attack.t1569.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    Provider_Name: 'Service Control Manager'
+    EventID: 7045
+  selection_service:
+    - ServiceName: 'PSEXESVC'
+    - ImagePath|endswith: '\PSEXESVC.exe'
+  condition: selection and selection_service
+falsepositives:
+  - Administrators using PsExec for legitimate remote administration
+level: medium
