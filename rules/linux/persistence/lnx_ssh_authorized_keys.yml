@@ -1,0 +1,21 @@
+title: SSH authorized_keys Modified for Persistence
+id: 4f0d6b83-1e29-4c7a-8b56-3a9e2c7f14d0
+status: experimental
+description: Detects modification of an SSH authorized_keys file, a persistence technique where an attacker adds their own public key to keep password-free access to a compromised host.
+references:
+  - https://attack.mitre.org/techniques/T1098/004/
+tags:
+  - attack.persistence
+  - attack.t1098.004
+author: camilamorei
+date: 2026-12-11
+logsource:
+  product: linux
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith: '/.ssh/authorized_keys'
+  condition: selection
+falsepositives:
+  - Administrators and provisioning tools (Ansible, cloud-init) adding authorized keys
+level: medium
