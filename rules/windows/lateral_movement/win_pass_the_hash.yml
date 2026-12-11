@@ -1,0 +1,24 @@
+title: Pass-the-Hash Logon (Mimikatz sekurlsa::pth)
+id: 5e2a7c91-4b60-4d38-9f1a-8c3e0b6d2a47
+status: experimental
+description: Detects the logon signature left by over-pass-the-hash with Mimikatz (sekurlsa::pth), a NewCredentials logon created locally by the seclogo process using Negotiate, used to move laterally with a stolen NTLM hash.
+references:
+  - https://attack.mitre.org/techniques/T1550/002/
+tags:
+  - attack.lateral-movement
+  - attack.t1550.002
+author: camilamorei
+date: 2026-12-11
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: 9
+    LogonProcessName: 'seclogo'
+    AuthenticationPackageName: 'Negotiate'
+  condition: selection
+falsepositives:
+  - RunAs with the /netonly flag used by administrators
+level: high
