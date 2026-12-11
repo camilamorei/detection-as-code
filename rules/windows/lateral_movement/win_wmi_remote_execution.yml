@@ -1,0 +1,38 @@
+title: WMI Remote Process Execution
+id: 3b8e2d5a-6c14-4f9b-a2e7-9d0c4b1f78a2
+status: experimental
+description: Detects remote command execution over WMI, seen either as WmiPrvSE.exe spawning an interpreter on the target host or as wmic being used to create a process, a common lateral movement technique.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+tags:
+  - attack.lateral-movement
+  - attack.execution
+  - attack.t1047
+author: camilamorei
+date: 2026-12-11
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_parent:
+    ParentImage|endswith: '\WmiPrvSE.exe'
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\cscript.exe'
+      - '\wscript.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\mshta.exe'
+  selection_wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains|all:
+      - 'process'
+      - 'call'
+      - 'create'
+  condition: selection_parent or selection_wmic
+falsepositives:
+  - Administrative software and monitoring agents that run commands through WMI
+  - Legitimate remote administration with wmic
+level: medium
